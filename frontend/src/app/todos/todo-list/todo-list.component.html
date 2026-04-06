@@ -1,0 +1,64 @@
+<div class="page">
+  <header class="page-header">
+    <h1>My Todos</h1>
+    <div class="header-actions">
+      <button class="btn-primary" (click)="openCreate()">+ New Todo</button>
+      <button class="btn-logout" (click)="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="filters">
+    <select [(ngModel)]="statusFilter" aria-label="Filter by status">
+      <option value="">All Statuses</option>
+      <option value="Pending">Pending</option>
+      <option value="InProgress">In Progress</option>
+      <option value="Completed">Completed</option>
+    </select>
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      placeholder="Search by title..."
+      aria-label="Search todos"
+    />
+    @if (statusFilter || searchTerm) {
+      <button class="btn-clear" (click)="clearFilters()">Clear</button>
+    }
+  </div>
+
+  @if (loading) {
+    <p class="state-msg">Loading...</p>
+  } @else if (filteredTodos.length === 0) {
+    <p class="state-msg empty-state">
+      {{ todos.length === 0 ? 'No todos yet. Create your first one!' : 'No todos match your filters.' }}
+    </p>
+  } @else {
+    <ul class="todo-list">
+      @for (todo of filteredTodos; track todo.id) {
+        <li class="todo-item" [class.overdue]="todo | overdue">
+          <div class="todo-main">
+            <span class="todo-title">{{ todo.title }}</span>
+            <span class="todo-status" [class]="'status-' + todo.status.toLowerCase()">{{ todo.status }}</span>
+          </div>
+          @if (todo.description) {
+            <p class="todo-desc">{{ todo.description }}</p>
+          }
+          @if (todo.dueDate) {
+            <p class="todo-due">Due: {{ todo.dueDate | date:'mediumDate' }}</p>
+          }
+          <div class="todo-actions">
+            <button class="btn-edit" (click)="openEdit(todo)">Edit</button>
+            <button class="btn-delete" (click)="confirmDelete(todo)">Delete</button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>
+
+@if (showForm) {
+  <app-todo-form
+    [todo]="editingTodo"
+    (saved)="onSaved($event)"
+    (cancelled)="onCancelled()"
+  />
+}
